@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Dashboard</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="navbar">
+    <h1>Local Storage</h1>
+
+    <div class="nav-buttons">
+        <button class="withdraw" onclick="goWithdraw()">WITHDRAW ITEM</button>
+        <button class="add" onclick="goAdd()">ADD ITEM</button>
+        <button class="logout" onclick="logout()">LOGOUT</button>
+    </div>
+
+    <div class="user-profile">
+        <img src="profile.png" alt="Profile" class="profile-pic">
+        <span id="usernameDisplay"></span>
+    </div>
+</div>
+
+<div class="container">
+    <h2>DASHBOARD</h2>
+</div>
+
+<div class="table-wrapper">
+    <table class="inventory-table">
+        <thead>
+            <tr>
+                <th>Item Name</th>
+                <th>Total Quantity</th>
+            </tr>
+        </thead>
+        <tbody id="dashboardTable">
+            <!-- Data loads here -->
+        </tbody>
+    </table>
+</div>
+
+<div class="card" style="margin-top:30px; width:500px;">
+    <h3>QR Generator</h3>
+    <p>Generate QR to scan using your phone</p>
+
+    <button onclick="goGenerator()">Open QR Generator</button>
+</div>
+
+<div class="card" style="width:400px; position:fixed; bottom:20px; right:20px;">
+    <h3>🤖 Inventory Bot</h3>
+
+    <div id="chatBox" style="height:200px; overflow-y:auto; border:1px solid #ccc; padding:10px; text-align:left;"></div>
+
+    <input type="text" id="userInput" placeholder="Ask something..." onkeypress="handleKey(event)">
+    <button onclick="sendMessage()">Send</button>
+</div>
+
+
+<script>
+if (localStorage.getItem("loggedIn") !== "true") {
+    window.location.href = "login.html";
+}
+
+function goAdd() {
+    window.location.href = "inventory.html";
+}
+
+function goWithdraw() {
+    window.location.href = "withdraw.html";
+}
+
+function logout() {
+    localStorage.removeItem("loggedIn");
+    window.location.href = "login.html";
+}
+
+function goGenerator() {
+    window.location.href = "generator.html";
+}
+
+/* ===== LOAD INVENTORY DATA ===== */
+async function loadDashboardTable() {
+    try {
+        const response = await fetch('http://localhost:5000/api/inventory');
+        
+        // Check if the server actually sent data back
+        if (!response.ok) throw new Error("Server not responding");
+
+        const inventory = await response.json();
+        const table = document.getElementById("dashboardTable");
+
+        table.innerHTML = ""; // Clear the "loading" or old data
+        
+        inventory.forEach(item => {
+            // Logic for visual alerts
+            const isLow = item.quantity <= item.threshold;
+            const color = isLow ? "red" : "black";
+            const weight = isLow ? "bold" : "normal";
+
+            table.innerHTML += `
+                <tr style="color: ${color}; font-weight: ${weight}">
+                    <td>${item.item_name} ${isLow ? '⚠️' : ''}</td>
+                    <td>${item.quantity}</td>
+                </tr>`;
+        });
+    } catch (error) {
+        console.error("Connection Error:", error);
+        document.getElementById("dashboardTable").innerHTML = 
+            "<tr><td colspan='2' style='color:red'>Cannot connect to server. Is node server.js running?</td></tr>";
+    }
+}
+window.onload = loadDashboardTable;
+
+</script>
+<script>
+    async function sendMessage() {
+    const input = document.getElementById("userInput");
+    const chatBox = document.getElementById("chatBox");
+
+    const message = input.value.trim();
+    if (!message) return;
+
+    chatBox.innerHTML += `<p><strong>You:</strong> ${message}</p>`;
+
+    input.value = "";
+
+    const response = await fetch("http://localhost:5000/api/chat", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({ message })
+    });
+
+    const data = await response.json();
+
+    chatBox.innerHTML += `<p><strong>Bot:</strong> ${data.reply}</p>`;
+    chatBox.scrollTop = chatBox.scrollHeight;
+}
+
+function handleKey(event) {
+    if (event.key === "Enter") {
+        sendMessage();
+    }
+}
+</script>
+</body>
+</html>
