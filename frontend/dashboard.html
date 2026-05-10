@@ -7,7 +7,7 @@
 <body>
 
 <div class="navbar">
-    <h1>Local Storage</h1>
+    <h1>Clinic Inventory System</h1>
 
     <div class="nav-buttons">
         <button class="withdraw" onclick="goWithdraw()">WITHDRAW ITEM</button>
@@ -22,7 +22,7 @@
 </div>
 
 <div class="container">
-    <h2>DASHBOARD</h2>
+    <h2>Inventory Dashbooard</h2>
 </div>
 
 <div class="table-wrapper">
@@ -46,15 +46,49 @@
     <button onclick="goGenerator()">Open QR Generator</button>
 </div>
 
-<div class="card" style="width:400px; position:fixed; bottom:20px; right:20px;">
-    <h3>🤖 Inventory Bot</h3>
-
-    <div id="chatBox" style="height:200px; overflow-y:auto; border:1px solid #ccc; padding:10px; text-align:left;"></div>
-
-    <input type="text" id="userInput" placeholder="Ask something..." onkeypress="handleKey(event)">
-    <button onclick="sendMessage()">Send</button>
+<!-- FLOATING CHAT BUTTON -->
+<div class="chat-toggle" onclick="toggleChat()">
+    💬
 </div>
 
+<!-- CHAT WINDOW -->
+<div class="chat-widget" id="chatWidget">
+
+    <div class="chat-header">
+        <span>🤖 Gemini Inventory AI</span>
+        <button onclick="toggleChat()">✖</button>
+    </div>
+
+    <div id="chatBox"></div>
+
+    <div class="chat-input-area">
+        <input 
+            type="text" 
+            id="userInput" 
+            placeholder="Ask Gemini AI..."
+            onkeypress="handleKey(event)"
+        >
+
+        <button onclick="sendMessage()">Send</button>
+    </div>
+
+</div>
+
+<script>
+
+function toggleChat() {
+
+    const chat = document.getElementById("chatWidget");
+
+    if(chat.classList.contains("show")) {
+        chat.classList.remove("show");
+    } else {
+        chat.classList.add("show");
+    }
+
+}
+
+</script>
 
 <script>
 if (localStorage.getItem("loggedIn") !== "true") {
